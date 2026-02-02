@@ -21,3 +21,16 @@ mvn test
 ```
 
 运行全部单元测试与集成测试。
+
+## Git pre-commit 钩子
+
+提交前会自动执行：`backend` 下 `mvn clean test`（编译 + 测试），失败则中止提交。
+
+**安装（首次克隆或未安装时）：**
+
+```bash
+cp scripts/git-hooks/pre-commit .git/hooks/pre-commit
+chmod +x .git/hooks/pre-commit
+```
+
+钩子脚本位于 `scripts/git-hooks/pre-commit`，可随仓库一起版本管理。
