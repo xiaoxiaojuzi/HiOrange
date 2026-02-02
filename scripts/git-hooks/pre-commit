@@ -1,9 +1,22 @@
 #!/bin/sh
-# Pre-commit hook: run backend build and tests. Abort commit if either fails.
+# Pre-commit hook: run backend + langgraph-service build and tests. Abort commit if any fails.
 set -e
-cd "$(git rev-parse --show-toplevel)/backend"
+ROOT="$(git rev-parse --show-toplevel)"
+
+# Backend (Spring Boot)
+cd "$ROOT/backend"
 echo "Running: mvn clean compile ..."
 mvn -q clean compile
 echo "Running: mvn test ..."
 mvn -q test
+echo "Backend passed."
+
+# LangGraph 服务 (Python / uv)
+cd "$ROOT/langgraph-service"
+echo "Running: uv sync ..."
+uv sync --no-install-project
+echo "Running: uv run pytest ..."
+uv run pytest test_main.py test_graph.py -q
+echo "langgraph-service passed."
+
 echo "Build and tests passed."
