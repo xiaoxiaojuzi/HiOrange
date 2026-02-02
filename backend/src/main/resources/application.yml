@@ -4,3 +4,7 @@ server:
 spring:
   application:
     name: hiorange-backend
+
+# 高德天气 API：key 从文件读取，路径相对于工作目录，默认 .env
+amap:
+  api-key-file: .env

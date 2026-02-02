@@ -44,4 +44,14 @@ public class CitiesConfig {
     public boolean isValidCityName(String name) {
         return name != null && cities.stream().anyMatch(c -> c.name().equals(name));
     }
+
+    /** Returns Amap adcode for the city name, or null if not found. */
+    public String getAdcodeByCityName(String name) {
+        if (name == null) return null;
+        return cities.stream()
+                .filter(c -> name.equals(c.name()))
+                .map(CityDto::adcode)
+                .findFirst()
+                .orElse(null);
+    }
 }
