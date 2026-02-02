@@ -1,0 +1,160 @@
+.nav {
+  display: flex;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 1rem;
+}
+.nav a {
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+}
+.nav a.active {
+  background: #646cff;
+  color: #fff;
+}
+
+.main {
+  max-width: 640px;
+  margin: 0 auto;
+  text-align: left;
+  padding: 0 1rem;
+}
+
+.page {
+  padding: 0.5rem 0;
+}
+.page h1 {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+.page .error {
+  color: #f66;
+  margin: 0.5rem 0;
+}
+.page label {
+  display: block;
+  margin: 0.5rem 0;
+}
+.page label input,
+.page label select {
+  display: block;
+  margin-top: 0.25rem;
+  padding: 0.4rem;
+  width: 100%;
+  max-width: 280px;
+  box-sizing: border-box;
+}
+.page button {
+  margin-right: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.tabs button {
+  padding: 0.4rem 0.75rem;
+}
+.tabs button.active {
+  background: #646cff;
+  border-color: #646cff;
+  color: #fff;
+}
+
+.event-form {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+}
+.event-form h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.75rem 0;
+}
+
+.event-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.event-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.event-list li span {
+  flex: 1;
+  font-size: 0.9rem;
+}
+.event-list li button {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.85rem;
+}
+
+.advice-result {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+.advice-result .can-go {
+  color: #6c6;
+  font-weight: 600;
+}
+.advice-result .cannot-go {
+  color: #f96;
+  font-weight: 600;
+}
+.advice-result ul {
+  margin: 0.5rem 0 0 1.25rem;
+  padding: 0;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+.modal {
+  background: #242424;
+  padding: 1.5rem;
+  border-radius: 8px;
+  max-width: 400px;
+  width: 90%;
+  max-height: 90vh;
+  overflow: auto;
+}
+.modal h2 {
+  margin: 0 0 1rem 0;
+  font-size: 1.2rem;
+}
+.modal-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+@media (prefers-color-scheme: light) {
+  .nav {
+    border-bottom-color: rgba(0, 0, 0, 0.1);
+  }
+  .event-form,
+  .advice-result {
+    border-color: rgba(0, 0, 0, 0.12);
+  }
+  .event-list li {
+    border-bottom-color: rgba(0, 0, 0, 0.08);
+  }
+  .modal {
+    background: #fff;
+  }
+}
