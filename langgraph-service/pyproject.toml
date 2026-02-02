@@ -1,0 +1,28 @@
+[project]
+name = "langgraph-service"
+version = "0.1.0"
+description = "外出建议 evaluate，调用 DeepSeek"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.109.0",
+    "uvicorn[standard]>=0.27.0",
+    "python-dotenv==1.2.1",
+    "langgraph>=0.2.0",
+    "langchain>=0.3.0",
+    "langchain-deepseek==0.1.4",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+# 根目录应用，无 langgraph_service 包目录，显式指定要打包的模块
+only-include = ["agent.py", "graph.py", "main.py", "prompt.py", "schemas.py"]
+
+[dependency-groups]
+dev = [
+    "pytest>=7.0.0",
+    "httpx>=0.27.0",
+]
