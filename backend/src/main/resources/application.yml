@@ -8,3 +8,8 @@ spring:
 # 高德天气 API：key 从文件读取，路径相对于工作目录，默认 .env
 amap:
   api-key-file: .env
+
+# LangGraph 服务（Python）：外出建议 evaluate API，Spring Boot 通过 HTTP 调用
+langgraph:
+  service:
+    base-url: http://localhost:8000
