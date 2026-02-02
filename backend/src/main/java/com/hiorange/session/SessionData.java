@@ -1,5 +1,7 @@
 package com.hiorange.session;
 
+import com.hiorange.events.Event;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -8,7 +10,7 @@ import java.util.List;
  */
 public class SessionData {
     private String defaultAddress;
-    private final List<Object> events = new ArrayList<>();
+    private final List<Event> events = new ArrayList<>();
 
     public String getDefaultAddress() {
         return defaultAddress;
@@ -18,7 +20,7 @@ public class SessionData {
         this.defaultAddress = defaultAddress;
     }
 
-    public List<Object> getEvents() {
+    public List<Event> getEvents() {
         return events;
     }
 }
