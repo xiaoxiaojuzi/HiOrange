@@ -1,0 +1,61 @@
+# HiOrange 一键启动：前端、后端、LangGraph 服务
+# 使用方式：在项目根目录执行 docker compose up -d
+# 前端：http://localhost:3000  后端 API：http://localhost:8080
+
+services:
+  langgraph-service:
+    build:
+      context: ./langgraph-service
+      dockerfile: Dockerfile
+    container_name: hiorange-langgraph
+    environment:
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: hiorange-backend
+    depends_on:
+      langgraph-service:
+        condition: service_healthy
+    environment:
+      LANGGRAPH_SERVICE_BASE_URL: http://langgraph-service:8000
+    volumes:
+      # 可选：挂载 .env 提供高德 AMAP_KEY，无则天气接口无 key
+      - ./.env:/app/.env:ro
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:8080/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # 浏览器访问时后端地址（与下方 ports 对应）
+        VITE_API_URL: http://localhost:8080
+    container_name: hiorange-frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "3000:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:80/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3

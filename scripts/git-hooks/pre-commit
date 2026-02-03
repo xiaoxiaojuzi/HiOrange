@@ -1,5 +1,5 @@
 #!/bin/sh
-# Pre-commit hook: run backend + langgraph-service build and tests. Abort commit if any fails.
+# Pre-commit hook: run backend + frontend + langgraph-service build and tests. Abort commit if any fails.
 set -e
 ROOT="$(git rev-parse --show-toplevel)"
 
@@ -10,6 +10,14 @@ mvn -q clean compile
 echo "Running: mvn test ..."
 mvn -q test
 echo "Backend passed."
+
+# Frontend (React / Vite)
+cd "$ROOT/frontend"
+echo "Running: npm run lint ..."
+npm run lint
+echo "Running: npm run build ..."
+npm run build
+echo "Frontend passed."
 
 # LangGraph 服务 (Python / uv)
 cd "$ROOT/langgraph-service"
