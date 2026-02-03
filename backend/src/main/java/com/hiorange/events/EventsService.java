@@ -4,6 +4,8 @@ import com.hiorange.session.SessionService;
 import com.hiorange.session.SessionData;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -44,6 +46,34 @@ public class EventsService {
                 .filter(e -> type.equals(e.getType()))
                 .map(EventDto::fromEvent)
                 .collect(Collectors.toList());
+    }
+
+    /**
+     * 外出建议用：每种类型（breastfeeding, formula, diaper, sleep）只取最新一条记录。
+     * 「最新」仅按 startTime 比较（字符串比较）。
+     */
+    public List<EventDto> getLatestEventPerType(String sessionId) {
+        List<String> types = List.of("breastfeeding", "formula", "diaper", "sleep");
+        List<EventDto> result = new ArrayList<>();
+        for (String type : types) {
+            EventDto latest = getLatestEventByType(sessionId, type);
+            if (latest != null) result.add(latest);
+        }
+        return result;
+    }
+
+    private static String latestTime(Event e) {
+        String t = e.getStartTime();
+        return t != null && !t.isEmpty() ? t : "";
+    }
+
+    private EventDto getLatestEventByType(String sessionId, String type) {
+        SessionData session = sessionService.getOrCreate(sessionId);
+        return session.getEvents().stream()
+                .filter(e -> type.equals(e.getType()))
+                .max(Comparator.comparing(EventsService::latestTime))
+                .map(EventDto::fromEvent)
+                .orElse(null);
     }
 
     public EventDto getEvent(String sessionId, String id) {
