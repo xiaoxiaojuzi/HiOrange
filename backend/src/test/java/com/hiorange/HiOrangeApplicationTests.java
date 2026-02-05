@@ -22,9 +22,11 @@ class HiOrangeApplicationTests {
     }
 
     @Test
-    void healthReturns200AndUp() throws Exception {
-        mockMvc.perform(get("/api/health"))
+    void healthReturns200WithStatusVersionAndTimestamp() throws Exception {
+        mockMvc.perform(get("/health"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("UP"));
+                .andExpect(jsonPath("$.status").value("healthy"))
+                .andExpect(jsonPath("$.version").exists())
+                .andExpect(jsonPath("$.timestamp").exists());
     }
 }

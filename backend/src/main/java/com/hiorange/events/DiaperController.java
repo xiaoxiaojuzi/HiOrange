@@ -1,5 +1,6 @@
 package com.hiorange.events;
 
+import com.hiorange.controller.ApiErrorResponse;
 import com.hiorange.session.SessionFilter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -9,8 +10,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static org.springframework.web.servlet.support.ServletUriComponentsBuilder.fromCurrentContextPath;
+
 @RestController
-@RequestMapping("/api/diaper")
+@RequestMapping("/api/diapers")
 public class DiaperController {
 
     private static final String TYPE = EventValidator.TYPE_DIAPER;
@@ -23,13 +26,13 @@ public class DiaperController {
     }
 
     @GetMapping
-    public ResponseEntity<DiaperListResponse> list(HttpServletRequest request) {
+    public ResponseEntity<PaginatedListResponse<DiaperDto>> list(HttpServletRequest request) {
         String sessionId = (String) request.getAttribute(SessionFilter.REQUEST_ATTR_SESSION_ID);
         if (sessionId == null) return ResponseEntity.badRequest().build();
-        List<DiaperDto> events = eventsService.getEventsByType(sessionId, TYPE).stream()
+        List<DiaperDto> items = eventsService.getEventsByType(sessionId, TYPE).stream()
                 .map(DiaperDto::fromEventDto)
                 .collect(Collectors.toList());
-        return ResponseEntity.ok(new DiaperListResponse(events));
+        return ResponseEntity.ok(PaginatedListResponse.singlePage(items));
     }
 
     @PostMapping
@@ -39,9 +42,13 @@ public class DiaperController {
         EventDto dto = new EventDto(null, TYPE, null, null, null, null, null,
                 body.changeTime(), body.status(), body.redBottom(), body.poopColor(), body.poopShape());
         List<String> errors = eventValidator.validate(dto);
-        if (!errors.isEmpty()) return ResponseEntity.badRequest().body(new ValidationErrorResponse(errors));
+        if (!errors.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+                    .body(ApiErrorResponse.validationFromMessages(request.getRequestURI(), errors));
+        }
         EventDto created = eventsService.addEvent(sessionId, dto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(DiaperDto.fromEventDto(created));
+        var location = fromCurrentContextPath().path("/api/diapers/{id}").buildAndExpand(created.id()).toUri();
+        return ResponseEntity.created(location).body(DiaperDto.fromEventDto(created));
     }
 
     @GetMapping("/{id}")

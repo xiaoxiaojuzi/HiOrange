@@ -54,13 +54,14 @@ class SettingsIntegrationTest {
     }
 
     @Test
-    void putSettings_withInvalidCity_returns400() throws Exception {
+    void putSettings_withInvalidCity_returns422() throws Exception {
         ResultActions first = mockMvc.perform(get("/api/session-id"));
         String sessionId = JsonPath.read(first.andReturn().getResponse().getContentAsString(), "$.sessionId");
         mockMvc.perform(put("/api/settings")
                         .cookie(new Cookie("session_id", sessionId))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of("defaultAddress", "无效城市"))))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"));
     }
 }

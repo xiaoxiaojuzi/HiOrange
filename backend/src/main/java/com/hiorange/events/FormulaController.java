@@ -1,5 +1,6 @@
 package com.hiorange.events;
 
+import com.hiorange.controller.ApiErrorResponse;
 import com.hiorange.session.SessionFilter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -9,8 +10,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static org.springframework.web.servlet.support.ServletUriComponentsBuilder.fromCurrentContextPath;
+
 @RestController
-@RequestMapping("/api/formula")
+@RequestMapping("/api/formulas")
 public class FormulaController {
 
     private static final String TYPE = EventValidator.TYPE_FORMULA;
@@ -23,13 +26,13 @@ public class FormulaController {
     }
 
     @GetMapping
-    public ResponseEntity<FormulaListResponse> list(HttpServletRequest request) {
+    public ResponseEntity<PaginatedListResponse<FormulaDto>> list(HttpServletRequest request) {
         String sessionId = (String) request.getAttribute(SessionFilter.REQUEST_ATTR_SESSION_ID);
         if (sessionId == null) return ResponseEntity.badRequest().build();
-        List<FormulaDto> events = eventsService.getEventsByType(sessionId, TYPE).stream()
+        List<FormulaDto> items = eventsService.getEventsByType(sessionId, TYPE).stream()
                 .map(FormulaDto::fromEventDto)
                 .collect(Collectors.toList());
-        return ResponseEntity.ok(new FormulaListResponse(events));
+        return ResponseEntity.ok(PaginatedListResponse.singlePage(items));
     }
 
     @PostMapping
@@ -39,9 +42,13 @@ public class FormulaController {
         EventDto dto = new EventDto(null, TYPE, body.startTime(), body.endTime(), null, null, body.amount(),
                 null, null, null, null, null);
         List<String> errors = eventValidator.validate(dto);
-        if (!errors.isEmpty()) return ResponseEntity.badRequest().body(new ValidationErrorResponse(errors));
+        if (!errors.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+                    .body(ApiErrorResponse.validationFromMessages(request.getRequestURI(), errors));
+        }
         EventDto created = eventsService.addEvent(sessionId, dto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(FormulaDto.fromEventDto(created));
+        var location = fromCurrentContextPath().path("/api/formulas/{id}").buildAndExpand(created.id()).toUri();
+        return ResponseEntity.created(location).body(FormulaDto.fromEventDto(created));
     }
 
     @GetMapping("/{id}")

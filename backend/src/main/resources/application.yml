@@ -5,6 +5,10 @@ spring:
   application:
     name: hiorange-backend
 
+# API 版本 / 健康检查用
+app:
+  version: 0.0.1-SNAPSHOT
+
 # 高德天气 API：key 从文件读取，路径相对于工作目录，默认 .env
 amap:
   api-key-file: .env

@@ -1,13 +1,13 @@
 /**
- * 喂养记录 API（按类型：母乳、配方奶、尿布、睡眠）。与后端 /api/breastfeeding、/api/formula、/api/diaper、/api/sleep 对应。
+ * 喂养记录 API（按类型：母乳、配方奶、尿布、睡眠）。与后端复数资源路径对应。
  */
 import { api } from './client.js';
 
 const TYPES = {
-  breastfeeding: '/api/breastfeeding',
-  formula: '/api/formula',
-  diaper: '/api/diaper',
-  sleep: '/api/sleep',
+  breastfeeding: '/api/breastfeedings',
+  formula: '/api/formulas',
+  diaper: '/api/diapers',
+  sleep: '/api/sleeps',
 };
 
 function base(type) {
@@ -16,10 +16,10 @@ function base(type) {
   return path;
 }
 
-/** GET 列表 */
+/** GET 列表（返回 items，兼容旧字段 events） */
 export async function getList(type) {
   const res = await api.get(base(type));
-  return res.events || [];
+  return res.items ?? res.events ?? [];
 }
 
 /** POST 新增 */

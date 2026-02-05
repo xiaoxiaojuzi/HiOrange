@@ -39,7 +39,7 @@ class EventsIntegrationTest {
                 "durationLeft", 15,
                 "durationRight", 15
         );
-        ResultActions post = mockMvc.perform(post("/api/breastfeeding")
+        ResultActions post = mockMvc.perform(post("/api/breastfeedings")
                 .cookie(new Cookie("session_id", sessionId))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body)));
@@ -51,11 +51,11 @@ class EventsIntegrationTest {
 
         String createdId = JsonPath.read(post.andReturn().getResponse().getContentAsString(), "$.id");
 
-        mockMvc.perform(get("/api/breastfeeding").cookie(new Cookie("session_id", sessionId)))
+        mockMvc.perform(get("/api/breastfeedings").cookie(new Cookie("session_id", sessionId)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.events").isArray())
-                .andExpect(jsonPath("$.events[0].id").value(createdId))
-                .andExpect(jsonPath("$.events[0].startTime").value("2025-02-02T10:00:00Z"));
+                .andExpect(jsonPath("$.items").isArray())
+                .andExpect(jsonPath("$.items[0].id").value(createdId))
+                .andExpect(jsonPath("$.items[0].startTime").value("2025-02-02T10:00:00Z"));
     }
 
     @Test
@@ -65,7 +65,7 @@ class EventsIntegrationTest {
                 "startTime", "2025-02-02T20:00:00Z",
                 "endTime", "2025-02-02T22:00:00Z"
         );
-        String createdBody = mockMvc.perform(post("/api/sleep")
+        String createdBody = mockMvc.perform(post("/api/sleeps")
                         .cookie(new Cookie("session_id", sessionId))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
@@ -73,7 +73,7 @@ class EventsIntegrationTest {
                 .andReturn().getResponse().getContentAsString();
         String id = JsonPath.read(createdBody, "$.id");
 
-        mockMvc.perform(get("/api/sleep/" + id).cookie(new Cookie("session_id", sessionId)))
+        mockMvc.perform(get("/api/sleeps/" + id).cookie(new Cookie("session_id", sessionId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id))
                 .andExpect(jsonPath("$.startTime").value("2025-02-02T20:00:00Z"));
@@ -86,7 +86,7 @@ class EventsIntegrationTest {
                 "startTime", "2025-02-02T20:00:00Z",
                 "endTime", "2025-02-02T22:00:00Z"
         );
-        String createdBody = mockMvc.perform(post("/api/sleep")
+        String createdBody = mockMvc.perform(post("/api/sleeps")
                         .cookie(new Cookie("session_id", sessionId))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
@@ -94,14 +94,14 @@ class EventsIntegrationTest {
                 .andReturn().getResponse().getContentAsString();
         String id = JsonPath.read(createdBody, "$.id");
 
-        mockMvc.perform(patch("/api/sleep/" + id)
+        mockMvc.perform(patch("/api/sleeps/" + id)
                         .cookie(new Cookie("session_id", sessionId))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of("endTime", "2025-02-02T23:00:00Z"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.endTime").value("2025-02-02T23:00:00Z"));
 
-        mockMvc.perform(get("/api/sleep/" + id).cookie(new Cookie("session_id", sessionId)))
+        mockMvc.perform(get("/api/sleeps/" + id).cookie(new Cookie("session_id", sessionId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.endTime").value("2025-02-02T23:00:00Z"));
     }
@@ -114,7 +114,7 @@ class EventsIntegrationTest {
                 "endTime", "2025-02-02T09:15:00Z",
                 "amount", 120
         );
-        String createdBody = mockMvc.perform(post("/api/formula")
+        String createdBody = mockMvc.perform(post("/api/formulas")
                         .cookie(new Cookie("session_id", sessionId))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
@@ -122,22 +122,24 @@ class EventsIntegrationTest {
                 .andReturn().getResponse().getContentAsString();
         String id = JsonPath.read(createdBody, "$.id");
 
-        mockMvc.perform(delete("/api/formula/" + id).cookie(new Cookie("session_id", sessionId)))
+        mockMvc.perform(delete("/api/formulas/" + id).cookie(new Cookie("session_id", sessionId)))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/api/formula/" + id).cookie(new Cookie("session_id", sessionId)))
+        mockMvc.perform(get("/api/formulas/" + id).cookie(new Cookie("session_id", sessionId)))
                 .andExpect(status().isNotFound());
     }
 
     @Test
-    void postBreastfeeding_missingRequired_returns400() throws Exception {
+    void postBreastfeeding_missingRequired_returns422() throws Exception {
         String sessionId = getSessionId();
         Map<String, Object> body = Map.of("startTime", "2025-02-02T10:00:00Z");
-        mockMvc.perform(post("/api/breastfeeding")
+        mockMvc.perform(post("/api/breastfeedings")
                         .cookie(new Cookie("session_id", sessionId))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.error.details").isArray());
     }
 
     @Test
@@ -147,7 +149,7 @@ class EventsIntegrationTest {
                 "startTime", "2025-02-02T20:00:00Z",
                 "endTime", "2025-02-02T22:00:00Z"
         );
-        String createdBody = mockMvc.perform(post("/api/sleep")
+        String createdBody = mockMvc.perform(post("/api/sleeps")
                         .cookie(new Cookie("session_id", session1))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
@@ -156,7 +158,7 @@ class EventsIntegrationTest {
         String id = JsonPath.read(createdBody, "$.id");
 
         String session2 = getSessionId();
-        mockMvc.perform(get("/api/sleep/" + id).cookie(new Cookie("session_id", session2)))
+        mockMvc.perform(get("/api/sleeps/" + id).cookie(new Cookie("session_id", session2)))
                 .andExpect(status().isNotFound());
     }
 
@@ -169,7 +171,7 @@ class EventsIntegrationTest {
                 "durationLeft", 15,
                 "durationRight", 15
         );
-        String createdBody = mockMvc.perform(post("/api/breastfeeding")
+        String createdBody = mockMvc.perform(post("/api/breastfeedings")
                         .cookie(new Cookie("session_id", sessionId))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
@@ -177,7 +179,7 @@ class EventsIntegrationTest {
                 .andReturn().getResponse().getContentAsString();
         String id = JsonPath.read(createdBody, "$.id");
 
-        mockMvc.perform(get("/api/sleep/" + id).cookie(new Cookie("session_id", sessionId)))
+        mockMvc.perform(get("/api/sleeps/" + id).cookie(new Cookie("session_id", sessionId)))
                 .andExpect(status().isNotFound());
     }
 }
