@@ -53,3 +53,21 @@ chmod +x .git/hooks/pre-commit
 ```
 
 钩子脚本位于 `scripts/git-hooks/pre-commit`，可随仓库一起版本管理。
+
+## Git pre-push 钩子（gitleaks）
+
+Push 前会使用 **gitleaks** 扫描仓库，若检测到疑似秘钥或敏感信息则中止 push，避免泄露。
+
+**前置：安装 gitleaks**
+
+- macOS: `brew install gitleaks`
+- 其他方式见：https://github.com/gitleaks/gitleaks#installation
+
+**安装 hook（首次或未安装时）：**
+
+```bash
+cp scripts/git-hooks/pre-push .git/hooks/pre-push
+chmod +x .git/hooks/pre-push
+```
+
+之后每次 `git push` 都会先执行 `gitleaks detect`；若发现敏感信息，push 会被拒绝并提示移除。

@@ -63,3 +63,6 @@ logs/
 tmp/
 temp/
 .cache/
+
+# ----- SecurityPower 扫描输出 -----
+.security-power/.output/
